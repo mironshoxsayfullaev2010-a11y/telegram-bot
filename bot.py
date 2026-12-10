@@ -1,18 +1,25 @@
-import logging
-import random
 import asyncio
-from aiogram import Bot, Dispatcher
-from aiogram.types import Message
-from aiogram.filters import Command
+import logging
+import os
+import random
 
+from aiogram import Bot, Dispatcher
+from aiogram.filters import Command
+from aiogram.types import Message
+from dotenv import load_dotenv
+
+load_dotenv()
 logging.basicConfig(level=logging.INFO)
 
-API_TOKEN = "8334064053:AAEKEcCJQPi8MCu3V2wRu0YGHVnUEMpcLzQ"
+# The token is read from the environment (see .env.example), never stored in code.
+API_TOKEN = os.getenv("BOT_TOKEN")
+if not API_TOKEN:
+    raise RuntimeError("BOT_TOKEN is not set. Copy .env.example to .env and add your token.")
 
 bot = Bot(token=API_TOKEN)
 dp = Dispatcher()
 
-# список слов (можно расширять)
+# Word list (you can extend it)
 words = [
     ("apple", "яблоко"),
     ("book", "книга"),
@@ -21,24 +28,30 @@ words = [
     ("beautiful", "красивый"),
 ]
 
+
 @dp.message(Command("start"))
 async def start_handler(message: Message):
     await message.answer(
         "Привет! Я твой первый Telegram-бот 🤖\n"
-        "Напиши /word чтобы получить случайное английское слово."
+        "Напиши /word, чтобы получить случайное английское слово."
     )
+
 
 @dp.message(Command("word"))
 async def word_handler(message: Message):
     word, translation = random.choice(words)
-    await message.answer(f"Слово: **{word}** — {translation}", parse_mode="Markdown")
+    await message.answer(f"Слово: <b>{word}</b> — {translation}", parse_mode="HTML")
+
 
 @dp.message()
 async def echo_handler(message: Message):
-    await message.answer(f"Ты написал: {message.text}")
+    if message.text:
+        await message.answer(f"Ты написал: {message.text}")
+
 
 async def main():
     await dp.start_polling(bot)
+
 
 if __name__ == "__main__":
     asyncio.run(main())
